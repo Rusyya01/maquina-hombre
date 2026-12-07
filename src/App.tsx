@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AccessibilityProvider } from './components/AccessibilityContext';
 import { Login } from './features/auth/Login';
 import type { Session } from './features/auth/demoAuth';
+import { DEMO_ADVISOR_PRIMARY_ID } from './features/clients/mocks/clients.mock';
 import { AppLayout } from './layouts/AppLayout';
 import { AppRouterView } from './router/AppRouterView';
 import { RouterProvider } from './router/RouterContext';
@@ -29,12 +30,19 @@ export default function App() {
     setSession((prev) => {
       if (!prev) return prev;
       return nextRole === 'Asesor'
-        ? { ...prev, role: 'Asesor', name: 'Asesor Demo 01', firstName: 'Asesor' }
+        ? {
+            ...prev,
+            role: 'Asesor',
+            name: 'Asesor Demo 01',
+            firstName: 'Asesor',
+            advisorId: DEMO_ADVISOR_PRIMARY_ID,
+          }
         : {
             ...prev,
             role: 'Administrador',
             name: 'Administrador de prueba',
             firstName: 'Administrador',
+            advisorId: undefined,
           };
     });
   };
