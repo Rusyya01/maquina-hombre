@@ -1,46 +1,58 @@
 import { useState } from 'react';
-import { Accessibility } from './components/Accessibility';
 import { AccessibilityProvider } from './components/AccessibilityContext';
-import { Brand } from './components/Brand';
-import { Icon } from './components/Icon';
 import { Login } from './features/auth/Login';
 import type { Session } from './features/auth/demoAuth';
+import { AppLayout } from './layouts/AppLayout';
+import { AppRouterView } from './router/AppRouterView';
+import { RouterProvider } from './router/RouterContext';
+import { DEFAULT_APP_PATH } from './router/routes';
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
 
+  const handleLogin = (nextSession: Session) => {
+    setSession(nextSession);
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', DEFAULT_APP_PATH);
+    }
+  };
+
+  const handleLogout = () => {
+    setSession(null);
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', '/');
+      document.title = 'ESCALL Control | Iniciar sesión';
+    }
+  };
+
+  const handleSwitchDemoRole = (nextRole: 'Administrador' | 'Asesor') => {
+    setSession((prev) => {
+      if (!prev) return prev;
+      return nextRole === 'Asesor'
+        ? { ...prev, role: 'Asesor', name: 'Asesor Demo 01', firstName: 'Asesor' }
+        : {
+            ...prev,
+            role: 'Administrador',
+            name: 'Administrador de prueba',
+            firstName: 'Administrador',
+          };
+    });
+  };
+
   return (
     <AccessibilityProvider>
       {session ? (
-        <main className="welcome">
-          <header>
-            <Brand />
-            <div className="welcome-actions">
-              <Accessibility />
-              <button
-                type="button"
-                className="secondary"
-                onClick={() => setSession(null)}
-              >
-                <Icon name="logout" /> Cerrar sesión
-              </button>
-            </div>
-          </header>
-          <section className="welcome-content">
-            <div className="form-badge">
-              <Icon name="check" />
-            </div>
-            <p className="kicker">SESIÓN DE DEMOSTRACIÓN</p>
-            <h1>Bienvenido, {session.firstName}</h1>
-            <p>Has iniciado sesión correctamente en ESCALL Control.</p>
-            <p className="intro">
-              El layout principal y los módulos operativos se incorporarán en las
-              siguientes etapas del prototipo. No hay conexión con el backend real.
-            </p>
-          </section>
-        </main>
+        <RouterProvider>
+          <AppLayout
+            session={session}
+            onSwitchDemoRole={handleSwitchDemoRole}
+            onLogout={handleLogout}
+          >
+            <AppRouterView session={session} />
+          </AppLayout>
+        </RouterProvider>
       ) : (
-        <Login onLogin={setSession} />
+        <Login onLogin={handleLogin} />
       )}
     </AccessibilityProvider>
   );
